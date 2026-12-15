@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- Prüfseite ohne Home Assistant: tests/harness.html[#stil]; Ergebnis steht in <pre id="out"> -->
+<html lang="de"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<style>html{--primary-color:#22d3ee;--primary-text-color:#e6fdff;--secondary-text-color:#a6cbd8;--card-background-color:#0b1a2a;--secondary-background-color:#0d2033;--divider-color:rgba(34,211,238,.22);--primary-background-color:#050b14;--sidebar-background-color:#050b14;--sidebar-text-color:#cfeff7;--sidebar-icon-color:#8fb6cc;--sidebar-selected-icon-color:#7df9ff;--error-color:#ff6b6b;--text-primary-color:#04121a;--app-header-background-color:#050b14;--app-header-text-color:#22d3ee}
+body{margin:0;background:#050b14;color:#e6fdff;font:14px Roboto,"Segoe UI",sans-serif}</style></head><body>
+<pre id="out" style="display:none">läuft</pre>
+<script>
+localStorage.clear();
+const def = (n, html, css) => customElements.define(n, class extends HTMLElement {
+  constructor() { super(); this.attachShadow({ mode: 'open' }).innerHTML = `<style>${css}</style>${html}`; }
+});
+def('ha-list-item-button', '<div part="base" class="base"><div part="start"><slot name="start"></slot></div><a part="control" class="control"><div part="content" class="content"><div part="headline" class="headline"><slot name="headline"></slot></div></div></a></div>',
+  '.base{display:flex;align-items:center;gap:16px;box-sizing:border-box;position:relative;min-height:var(--ha-row-item-min-height,48px);padding-inline:var(--ha-row-item-padding-inline,16px)}.content{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;justify-content:center}.headline{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.control{flex:1;min-width:0}');
+def('ha-list-nav', '<nav part="nav"><div part="base" class="base"><slot></slot></div></nav>', ':host{display:block}.base{display:flex;flex-direction:column;overflow-x:hidden}');
+customElements.define('ha-icon', class extends HTMLElement {
+  connectedCallback() { const i = document.createElement('i'); i.className = 'mdi mdi-' + (this.getAttribute('icon') || '').slice(4); i.style.cssText = 'font-size:var(--mdc-icon-size,24px);line-height:1;display:block'; this.style.display = 'inline-block'; this.attachShadow({ mode: 'open' }).innerHTML = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">'; this.shadowRoot.append(i); }
+});
+const P = { lovelace: ['Übersicht', 'view-dashboard'], zuhause: ['Zuhause', 'home-lightning-bolt'], gesund: ['Kalender', 'calendar'], training: ['Energie', 'lightning-bolt'], neon: ['Grundriss', 'floor-plan'], grocy: ['Einkauf', 'cart'], todo2: ['Listen', 'clipboard-list'], hacs: ['HACS', 'store'], 'side-bear': ['Side-Bear', 'teddy-bear'] };
+const panels = {}; for (const k in P) panels[k] = { url_path: k, title: P[k][0], icon: 'mdi:' + P[k][1] };
+let cfg = { enabled: true, home: 'lovelace', groups: [
+  { id: 'gA', name: 'Wohnen', icon: 'mdi:sofa', startOpen: true, panels: ['zuhause', 'gesund', 'weg_panel', 'training', 'neon', 'grocy'] },
+  { id: 'gB', name: location.search === '?test' ? 'Li"st<en' : 'Listen', icon: 'mdi:format-list-checks', panels: ['todo2'] }, { id: 'gC', name: 'Technik', icon: 'mdi:tools', panels: ['hacs'] }], items: {} };
+if (location.hash.length > 1 && location.hash !== '#leiste') cfg.look = location.hash.slice(1);
+const subs = [];
+const hass = { panels, states: { 'sun.sun': { state: 'on' } }, localize: () => '', connection: {
+  sendMessagePromise: async m => { if (m.type === 'side_bear/save') { cfg = JSON.parse(JSON.stringify(m.config)); } return m.type.startsWith('side_bear') ? JSON.parse(JSON.stringify(cfg)) : null; },
+  subscribeMessage: (cb, m) => { subs.push(cb); if (m.type.startsWith('frontend')) cb({ value: {} }); } } };
+const ha = document.createElement('home-assistant'); ha.hass = hass; ha.attachShadow({ mode: 'open' });
+const main = document.createElement('home-assistant-main'); main.attachShadow({ mode: 'open' }); ha.shadowRoot.append(main);
+const sb = document.createElement('ha-sidebar'); sb.setAttribute('expanded', ''); sb.attachShadow({ mode: 'open' }).innerHTML = '<style>:host{display:block;position:fixed;left:0;top:0;bottom:0;width:256px;background:#050b14;border-right:1px solid #1c3a52}ha-list-item-button{display:block;margin:0 0 4px;margin-inline-start:4px;border-radius:4px;--ha-row-item-min-height:40px;--ha-row-item-padding-inline:12px;width:248px;flex-shrink:0;position:relative;overflow:clip}ha-list-item-button::part(headline){color:var(--sidebar-text-color)}ha-icon{color:var(--sidebar-icon-color)}ha-list-item-button.selected::before{content:"";position:absolute;inset:0;background:var(--sidebar-selected-icon-color);opacity:.12;border-radius:4px}.item-text{display:block;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis}</style><ha-list-nav class="before-spacer"></ha-list-nav>';
+main.shadowRoot.append(sb); document.body.append(ha);
+function drawSidebar() {
+  const c = window.__sideBear.compute(), nav = sb.shadowRoot.querySelector('ha-list-nav');
+  nav.innerHTML = c.panelOrder.filter(p => !c.hiddenPanels.includes(p)).map(p => {
+    const g = window.__sideBear.groupByUrl(p), x = panels[p]; if (!g && !x) return '';
+    return `<ha-list-item-button id="sidebar-panel-${p}" class="${p === 'gesund' ? 'selected' : ''}"><ha-icon slot="start" icon="${g ? g.icon : x.icon}"></ha-icon><span class="item-text" slot="headline">${g ? (p.endsWith('-zu') ? '▶ ' : '▼ ') + g.name.toUpperCase().replace('<', '&lt;') : x.title}</span></ha-list-item-button>`;
+  }).join('');
+}
+</script>
+<script src="../custom_components/side_bear/frontend/side-bear.js"></script>
+<script>
+const wait = ms => new Promise(r => setTimeout(r, ms)), log = [];
+const ok = (n, c) => log.push((c ? 'OK   ' : 'FEHLER ') + n);
+(async () => {
+  const SB = window.__sideBear; await wait(300);
+  const el = document.createElement('side-bear-panel'); el.style.marginLeft = innerWidth > 700 ? '256px' : '0'; if (innerWidth <= 700) ha.style.display = location.hash === '#leiste' ? '' : 'none';
+  document.body.append(el); el.hass = hass; await wait(300);
+  const s = el.shadowRoot.querySelector('side-bear-settings'), r = s.shadowRoot, q = x => r.querySelector(x);
+  SB.onChange(drawSidebar); drawSidebar();
+  if (location.search !== '?test') { document.getElementById('out').textContent = 'fertig'; return; }
+  ok('Standard ist Neon-Linie', SB.look(SB.getData()) === 'linie' && q('[data-f=look]').value === 'linie');
+  for (const [l] of [['linie'], ['karten'], ['farben'], ['minimal'], ['raster'], ['block']]) {
+    for (const pre of [undefined, '.side ']) {
+      const st = new CSSStyleSheet(); const css = SB.shadeCss({ ...cfg, look: l }, pre); st.replaceSync(css);
+      // Regeln = schließende Klammern außerhalb von Strings; weniger = Browser hat etwas verworfen
+      ok('CSS gültig: ' + l + (pre ? ' Vorschau' : ''), st.cssRules.length > 0 && st.cssRules.length === (css.replace(/"[^"]*"/g, '').match(/}/g) || []).length);
+    }
+  }
+  for (const l of ['linie', 'karten', 'farben', 'minimal', 'raster', 'block']) {
+    const a = SB.shadeCss({ ...cfg, look: l }); SB.toggle('gA'); const b = SB.shadeCss({ ...cfg, look: l }); SB.toggle('gA');
+    ok('Kein Flackern, CSS auf = zu: ' + l, a === b);
+  }
+  const set = async (sel, v) => { const t = q(sel); t.value = v; t.dispatchEvent(new Event('change', { bubbles: true })); await wait(700); };
+  const click = async x => { q(x).click(); await wait(700); };
+  await set('[data-f=look]', 'karten'); ok('Stil wird gespeichert', cfg.look === 'karten');
+  const drag = async (id, to, after, up = 'pointerup') => {
+    const g = q(`[data-row="${id}"] .grip`); g.setPointerCapture = () => {}; const ev = (t, n, y, x) => n.dispatchEvent(new PointerEvent(t, { bubbles: true, composed: true, clientX: x, clientY: y, pointerId: 1, button: 0 }));
+    q(to).scrollIntoView({ block: 'center' }); await wait(50); const b = q(to).getBoundingClientRect(); const x = b.left + 120, y = after ? b.bottom - 4 : b.top + 4;
+    ev('pointerdown', g, 0, 0); ev('pointermove', g, y, x); ev(up, g, y, x); await wait(700);
+  };
+  await drag('grocy', '[data-row="gesund"]', false);
+  ok('Ziehen davor, fehlendes Panel bleibt', cfg.groups[0].panels.join() === 'zuhause,grocy,gesund,weg_panel,training,neon');
+  await drag('zuhause', '[data-row="neon"]', true); ok('Ziehen dahinter', cfg.groups[0].panels.at(-1) === 'zuhause');
+  await drag('zuhause', '[data-gid="gB"] .ghead', false); ok('Ziehen in zugeklappte Gruppe', cfg.groups[1].panels.join() === 'todo2,zuhause');
+  await drag('neon', '[data-gid=""] .ghead', false); ok('Ziehen nach Ohne Gruppe', !cfg.groups[0].panels.includes('neon'));
+  const vor = JSON.stringify(cfg); await drag('grocy', '[data-row="training"]', true, 'pointercancel'); ok('Abbruch ändert nichts', JSON.stringify(cfg) === vor && !r.querySelector('.drag'));
+  await click('[data-act=more][data-id="g:gA"]'); await set('[data-f=gname]', 'Zimmer'); ok('Umbenennen', cfg.groups[0].name === 'Zimmer');
+  q('[data-f=gname]').focus(); q('[data-f=gname]').value = 'halb getippt'; subs.forEach(f => f({ config: cfg })); await wait(50);
+  ok('Tippen bleibt bei Aktualisierung erhalten', q('[data-f=gname]').value === 'halb getippt'); q('[data-f=gname]').blur();
+  await click('[data-act=hide][data-id=grocy]'); ok('Ausblenden', cfg.items.grocy.hidden === true);
+  await click('[data-act=gtoggle][data-id=gA]'); ok('Zuklappen', !q('[data-row=gesund]') && SB.isCollapsed(cfg.groups[0]));
+  await click('[data-act=addgroup]'); ok('Neue Gruppe offen zum Bearbeiten', cfg.groups.length === 4 && r.querySelectorAll('[data-f=gname]').length === 2);
+  await click('[data-act=enabled]'); ok('Inaktiv entfernt Stil', !SB.shadeCss() && !sb.shadowRoot.getElementById('side-bear-shade'));
+  document.getElementById('out').textContent = log.join('\n');
+})().catch(e => { document.getElementById('out').textContent = log.join('\n') + '\nFEHLER ' + e.stack; });
+</script></body></html>

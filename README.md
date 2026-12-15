@@ -1,9 +1,9 @@
 # 🐻 Side-Bear
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 [![Validate](https://github.com/Kirakodo/side-bear/actions/workflows/validate.yml/badge.svg)](https://github.com/Kirakodo/side-bear/actions/workflows/validate.yml)
 
-**🇩🇪 Deutsch** · [🇬🇧 English](#-english)
+**🇩🇪 Deutsch** · [🇬🇧 English](#-english) · [Changelog](CHANGELOG.md)
 
 ---
 
@@ -11,19 +11,14 @@
 
 **Ordnung für die Home-Assistant-Seitenleiste.** Side-Bear gruppiert alle Einträge der Seitenleiste, klappt Gruppen auf und zu, blendet Einträge aus – auch automatisch, abhängig von einer Entität – und hält deine Startseite immer ganz oben.
 
-```
-Übersicht                  ← Startseite, immer ganz oben
-🏠  ▼ WOHNEN                ← Gruppe, aufgeklappt
-    Lichtvorhang
-    Gesundheit
-📅  ▶ ALLTAG                ← Gruppe, zugeklappt
-⚙️  ▶ SYSTEM
-```
+![Die sechs Stile der Seitenleiste](https://raw.githubusercontent.com/Kirakodo/side-bear/main/docs/images/stile.png)
 
 ### Funktionen
 
 - **Gruppen** mit Name und Icon, frei sortierbar – für alle Seitenleisten-Einträge: Dashboards, Add-ons, Energie, Verlauf …
-- **Auf- und zuklappen** mit einem Tipp auf die Gruppen-Überschrift. Der Zustand gilt **pro Gerät**: Laptop und Handy dürfen verschieden aufgeklappt sein. Die Einträge einer aufgeklappten Gruppe liegen als dunkler Block unter der Überschrift.
+- **Auf- und zuklappen** mit einem Tipp auf die Gruppen-Überschrift. Der Zustand gilt **pro Gerät**: Laptop und Handy dürfen verschieden aufgeklappt sein.
+- **Sechs Stile** für die Seitenleiste: Neon-Linie (Standard), Karten, Farbige Gruppen, Minimal, App-Raster und Dunkler Block. Die Farben kommen aus deinem Theme.
+- **Einstellungsseite** als kompakte Liste: Einträge per Griff ziehen, am PC mit Live-Vorschau.
 - **Standard je Gruppe**: startet aufgeklappt oder zugeklappt; dazu „Alle aufklappen“, „Alle zuklappen“, „Auf Standard“.
 - **Ausblenden** einzelner Einträge oder ganzer Gruppen.
 - **Bedingungen**: Eintrag oder Gruppe nur zeigen, wenn eine Entität einen bestimmten Zustand hat (z. B. `binary_sensor.lichterkette_online` ist `on`).
@@ -38,8 +33,8 @@
 
 [![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Kirakodo&repository=side-bear&category=integration)
 
-1. HACS öffnen → ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/Kirakodo/side-bear`, Typ **Integration**.
-2. **Side-Bear** suchen und herunterladen.
+1. HACS öffnen und nach **Side-Bear** suchen. Nicht zu finden? Dann ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/Kirakodo/side-bear`, Typ **Integration**.
+2. **Side-Bear** herunterladen.
 3. Home Assistant neu starten.
 4. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Side-Bear**.
 5. In der Seitenleiste erscheint **Side-Bear** 🐻 – dort Gruppen anlegen und Einträge zuordnen.
@@ -48,16 +43,25 @@
 
 Ordner `custom_components/side_bear` nach `/config/custom_components/side_bear` kopieren, neu starten, dann wie oben ab Schritt 4.
 
+### Update
+
+HACS meldet neue Versionen. Nach dem Herunterladen Home Assistant neu starten, dann Browser neu laden und die Handy-App einmal ganz schließen. Gruppen und Einstellungen bleiben erhalten. Was sich geändert hat, steht im [Changelog](CHANGELOG.md).
+
 ### Bedienung
+
+![Einstellungsseite am PC mit Live-Vorschau](https://raw.githubusercontent.com/Kirakodo/side-bear/main/docs/images/einstellungen-pc.png)
+
+<img src="https://raw.githubusercontent.com/Kirakodo/side-bear/main/docs/images/einstellungen-handy.png" alt="Einstellungsseite am Handy" width="300">
 
 | Was | Wo |
 |---|---|
 | Gruppe anlegen | Side-Bear → **Neue Gruppe** |
-| Eintrag einer Gruppe zuordnen | Auswahlfeld neben dem Eintrag |
-| Reihenfolge | Pfeile ↑ ↓ bei Gruppen und Einträgen |
+| Eintrag einer Gruppe zuordnen | An den Griff fassen und in die Gruppe ziehen, oder ⋮ → Gruppe |
+| Reihenfolge | Griff links ziehen, oder ⋮ → Hoch / Runter |
 | Ausblenden | Auge-Symbol |
-| Bedingung | Filter-Symbol → Entität, „ist“/„ist nicht“, Zustand |
-| Startseite wählen | Bereich „Startseite – immer ganz oben“ |
+| Bedingung | ⋮ → Entität, „ist“/„ist nicht“, Zustand |
+| Startseite wählen | Feld „Startseite“ |
+| Stil der Seitenleiste | Feld „Stil“ |
 | Auf-/Zuklappen | Tipp auf die Überschrift in der Seitenleiste |
 
 ### Deinstallation
@@ -70,7 +74,7 @@ Ein Gerät vergessen? Dort im Profil **Seitenleiste bearbeiten** öffnen, Eintr�
 
 ### So funktioniert es (update-sicher)
 
-Side-Bear verändert keine Dateien von Home Assistant und greift nicht in den Aufbau der Seitenleiste ein. Es nutzt nur Wege, die HA selbst verwendet:
+Side-Bear verändert keine Dateien von Home Assistant. Gruppieren, Sortieren und Ausblenden laufen über Wege, die HA selbst verwendet; nur das Aussehen kommt aus eigenem CSS in der Seitenleiste:
 
 | Teil | Umsetzung |
 |---|---|
@@ -78,6 +82,7 @@ Side-Bear verändert keine Dateien von Home Assistant und greift nicht in den Au
 | Einstellungen | HA-Speicher `.storage/side_bear`, Websocket `side_bear/*` |
 | Gruppen-Überschriften | Panels der Integration (`side-bear-g-<id>` / `-zu`) |
 | Reihenfolge & Ausblenden | dieselben Werte, die „Seitenleiste bearbeiten“ speichert – pro Gerät |
+| Stile | eigenes CSS in der Seitenleiste; ändert HA deren Aufbau, kann ein Stil schlichter aussehen, die Gruppen bleiben bedienbar |
 
 Sollte ein HA-Update das Abfangen des Klicks auf eine Überschrift verhindern, öffnet die Überschrift einfach eine Seite mit allen Dashboards der Gruppe – nichts geht kaputt.
 
@@ -93,7 +98,7 @@ show_hidden: false   # optional: ausgeblendete Einträge blass mit anzeigen
 
 ### Voraussetzungen
 
-Home Assistant 2025.1 oder neuer.
+Home Assistant 2025.1 oder neuer. Die Stile sind mit 2026.12 getestet; in älteren Versionen können sie anders aussehen.
 
 ---
 
@@ -101,10 +106,14 @@ Home Assistant 2025.1 oder neuer.
 
 **Tidy up your Home Assistant sidebar.** Side-Bear groups all sidebar entries into collapsible sections, hides entries – manually or automatically based on an entity state – and keeps your start page pinned to the top.
 
+![The six sidebar styles](https://raw.githubusercontent.com/Kirakodo/side-bear/main/docs/images/stile.png)
+
 ### Features
 
 - **Groups** with name and icon, freely sortable – for every sidebar entry: dashboards, add-ons, energy, history …
-- **Collapse and expand** by tapping the group header. The state is stored **per device**: your laptop and your phone can differ. The entries of an expanded group sit in a darker block below its header.
+- **Collapse and expand** by tapping the group header. The state is stored **per device**: your laptop and your phone can differ.
+- **Six sidebar styles**: neon line (default), cards, coloured groups, minimal, app grid and dark block. Colours come from your theme.
+- **Settings page** as a compact list: drag entries by their handle, with a live preview on wide screens.
 - **Default per group**: starts expanded or collapsed; plus "expand all", "collapse all", "reset to default".
 - **Hide** single entries or whole groups.
 - **Conditions**: show an entry or group only while an entity has a given state (e.g. `binary_sensor.fairy_lights_online` is `on`).
@@ -117,8 +126,8 @@ Home Assistant 2025.1 oder neuer.
 
 #### HACS (recommended)
 
-1. Open HACS → ⋮ → **Custom repositories** → `https://github.com/Kirakodo/side-bear`, type **Integration**.
-2. Search for **Side-Bear** and download it.
+1. Open HACS and search for **Side-Bear**. Not listed? Use ⋮ → **Custom repositories** → `https://github.com/Kirakodo/side-bear`, type **Integration**.
+2. Download **Side-Bear**.
 3. Restart Home Assistant.
 4. **Settings → Devices & services → Add integration → Side-Bear**.
 5. **Side-Bear** 🐻 appears in the sidebar – create groups and assign entries there.
@@ -126,6 +135,23 @@ Home Assistant 2025.1 oder neuer.
 #### Manual
 
 Copy `custom_components/side_bear` to `/config/custom_components/side_bear`, restart, then continue with step 4.
+
+### Update
+
+HACS reports new versions. After downloading, restart Home Assistant, reload the browser and fully close the mobile app once. Groups and settings are kept. See the [changelog](CHANGELOG.md) for what changed.
+
+### Usage
+
+![Settings page with live preview](https://raw.githubusercontent.com/Kirakodo/side-bear/main/docs/images/einstellungen-pc.png)
+
+| What | Where |
+|---|---|
+| Create a group | Side-Bear → **Neue Gruppe** |
+| Move or sort an entry | drag the handle on the left, or ⋮ → Gruppe / Hoch / Runter |
+| Hide | eye icon |
+| Condition | ⋮ → entity, "ist" (is) / "ist nicht" (is not), state |
+| Start page | field "Startseite" |
+| Sidebar style | field "Stil" |
 
 ### Uninstall
 
@@ -137,7 +163,7 @@ Missed a device? Open **Edit sidebar** in its profile, unhide/reorder the entrie
 
 ### How it works (update-safe)
 
-Side-Bear does not modify any Home Assistant files and does not patch the sidebar. It only uses mechanisms HA itself uses: `frontend.add_extra_js_url`, its own storage `.storage/side_bear` with `side_bear/*` websocket commands, integration panels for the group headers, and the same per-device values that "Edit sidebar" stores. If a future HA update prevents intercepting a header click, the header simply opens a page listing all dashboards of the group.
+Side-Bear does not modify any Home Assistant files. Grouping, sorting and hiding only use mechanisms HA itself uses: `frontend.add_extra_js_url`, its own storage `.storage/side_bear` with `side_bear/*` websocket commands, integration panels for the group headers, and the same per-device values that "Edit sidebar" stores. If a future HA update prevents intercepting a header click, the header simply opens a page listing all dashboards of the group. Only the styles use custom CSS inside the sidebar; if HA changes its structure, a style may look plainer but the groups keep working.
 
 **Note:** While active, Side-Bear overrides changes made via HA's own "Edit sidebar".
 
@@ -151,7 +177,7 @@ show_hidden: false   # optional: show hidden entries dimmed
 
 ### Requirements
 
-Home Assistant 2025.1 or newer.
+Home Assistant 2025.1 or newer. The styles are tested with 2026.12 and may look different in older versions.
 
 ---
 
