@@ -16,7 +16,7 @@
  */
 (function () {
   if (window.__sideBear) return;
-  var SB = (window.__sideBear = { version: '1.2.0' });
+  var SB = (window.__sideBear = { version: '1.2.1' });
 
   var HEADER = 'side-bear-g-';
   var CLOSED = '-zu';
@@ -31,6 +31,7 @@
   var userSidebar;
   var ui = { collapsed: {} };
   var lastWritten = null;
+  var writes = [];
   var listeners = [];
 
   function hass() {
@@ -168,10 +169,18 @@
 
   SB.apply = async function () {
     if (!hass() || !data || userSidebar === undefined) return;
+    // Nur der sichtbare Tab schreibt; verdeckte gleichen beim Sichtbarwerden ab
+    if (document.hidden) return;
+    readUi();
     var want = SB.target();
     var key = norm(want);
     if (userDataClean() && key === norm(readLocal())) return;
     if (key === lastWritten) return;
+    // Bremse: Schreibt ein anderer Tab (z. B. mit alter Version) ständig dagegen, nicht mitflackern
+    var now = Date.now();
+    writes = writes.filter(function (t) { return now - t < 30000; });
+    if (writes.length >= 4) return;
+    writes.push(now);
     lastWritten = key;
     try {
       localStorage.setItem('sidebarPanelOrder', JSON.stringify(want.panelOrder));
@@ -184,9 +193,22 @@
   };
 
   /* ---------- Auf-/Zuklappen (pro Gerät) ---------- */
-  try { ui = JSON.parse(localStorage.getItem('sideBearUi') || 'null') || { collapsed: {} }; } catch (e) { ui = { collapsed: {} }; }
+  // Alle Tabs eines Browsers teilen sich den Gerätespeicher, also vor jedem Abgleich neu lesen.
+  // Mit einem veralteten Stand überschreiben sich zwei Tabs endlos (Seitenleiste zittert).
+  function readUi() {
+    try { ui = JSON.parse(localStorage.getItem('sideBearUi') || 'null') || ui; } catch (e) {}
+  }
+  readUi();
+  window.addEventListener('storage', function (e) {
+    if (e.key !== 'sideBearUi') return;
+    readUi();
+    lastWritten = null;
+    emit();
+    SB.apply();
+  });
   function setUi(next) {
     ui = next;
+    writes = [];
     try { localStorage.setItem('sideBearUi', JSON.stringify(next)); } catch (e) {}
     lastWritten = null;
     emit();
@@ -194,6 +216,7 @@
   }
   SB.toggle = function (gid) {
     if (!data) return;
+    readUi();
     var g = data.groups.filter(function (x) { return x.id === gid; })[0];
     if (!g) return;
     var next = { collapsed: Object.assign({}, ui.collapsed || {}) };

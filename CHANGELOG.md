@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Side-Bear. / All notable changes to Side-Bear.
 
+## [1.2.1] – 2026-12-26
+
+### Behoben / Fixed
+
+- **Die Seitenleiste zitterte**, wenn Home Assistant in mehreren Tabs desselben Browsers offen war und eine Gruppe auf- oder zugeklappt wurde. Nach dem Update alle offenen Home-Assistant-Tabs einmal neu laden. / **The sidebar flickered** when Home Assistant was open in several tabs of the same browser and a group was expanded or collapsed. Reload all open Home Assistant tabs once after updating.
+
 ## [1.2.0] – 2026-12-15
 
 ### Neu / Added
@@ -40,6 +46,7 @@ Alle wichtigen Änderungen an Side-Bear. / All notable changes to Side-Bear.
 
 - Erste Version: Seitenleiste gruppieren, auf- und zuklappen, Einträge ausblenden. / First release: group the sidebar, collapse and expand, hide entries.
 
+[1.2.1]: https://github.com/Kirakodo/side-bear/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Kirakodo/side-bear/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Kirakodo/side-bear/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Kirakodo/side-bear/compare/v1.0.0...v1.0.1
