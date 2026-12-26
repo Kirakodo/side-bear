@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Prüfseite: zwei offene HA-Tabs desselben Browsers (als iframes) dürfen sich nicht gegenseitig überschreiben.
+     Über einen Webserver öffnen (gemeinsamer localStorage); Ergebnis steht in <pre id="out">. -->
+<html lang="de"><head><meta charset="utf-8"></head><body><pre id="out">läuft</pre><script>
+const JS = '../custom_components/side_bear/frontend/side-bear.js';
+const cfg = { enabled: true, home: 'lovelace', items: {}, groups: [
+  { id: 'gA', name: 'Wohnen', startOpen: true, panels: ['a'] }, { id: 'gB', name: 'Listen', panels: ['b'] }] };
+const panels = {}; ['lovelace', 'a', 'b'].forEach(k => { panels[k] = { url_path: k, title: k }; });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let subs = [], writes = 0, value = {};
+const connection = {
+  sendMessagePromise: async m => {
+    await wait(5);
+    if (m.type === 'frontend/set_user_data') { writes++; value = m.value; subs.forEach(cb => setTimeout(cb, 5, { value })); return null; }
+    return JSON.parse(JSON.stringify(cfg));
+  },
+  subscribeMessage: (cb, m) => { if (m.type.startsWith('frontend')) { subs.push(cb); setTimeout(cb, 5, { value }); } }
+};
+async function tab() {
+  const f = document.createElement('iframe'); f.srcdoc = '<home-assistant></home-assistant>'; document.body.append(f);
+  await new Promise(r => { f.onload = r; });
+  f.contentDocument.querySelector('home-assistant').hass = { panels, states: {}, localize: () => '', connection };
+  const s = f.contentDocument.createElement('script'); s.src = new URL(JS, location.href); f.contentDocument.body.append(s);
+  await wait(400); return f.contentWindow.__sideBear;
+}
+(async () => {
+  const log = [], ok = (n, c) => log.push((c ? 'OK   ' : 'FEHLER ') + n);
+  localStorage.clear();
+  const A = await tab(), B = await tab();
+  const hidden = () => JSON.parse(localStorage.sidebarHiddenPanels);
+  const sync = x => x.status().includes('synchron');
+  for (const [n, X] of [['Tab 1', A], ['Tab 2', B], ['Tab 1 erneut', A]]) {
+    const before = hidden().includes('b'); writes = 0;
+    X.toggle('gB'); await wait(1500);
+    ok(n + ': höchstens 2 Schreibvorgänge (' + writes + ')', writes <= 2);
+    ok(n + ': Umklappen bleibt bestehen', hidden().includes('b') === !before);
+    ok(n + ': beide Tabs einig', sync(A) && sync(B));
+  }
+  // ein Gegenspieler, der immer etwas anderes schreibt (z. B. ein Tab mit alter Version)
+  writes = 0; let foe = 0;
+  subs.push(() => { if (foe < 500) { foe++; localStorage.sidebarHiddenPanels = '["x"]'; setTimeout(() => subs.forEach(cb => cb({ value })), 5); } });
+  A.toggle('gB'); await wait(3000);
+  ok('Bremse gegen Dauer-Gegenspieler (' + writes + ')', writes <= 12);
+  document.getElementById('out').textContent = log.join('\n');
+})();
+</script></body></html>

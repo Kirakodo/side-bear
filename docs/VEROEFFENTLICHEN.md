@@ -32,6 +32,6 @@ das Repository `home-assistant/brands` nimmt dafür keine Pull Requests mehr an.
 
 1. Version erhöhen in `custom_components/side_bear/manifest.json`, `const.py` **und** `frontend/side-bear.js`
    (z. B. `1.1.1`). Version und ein Fingerabdruck der JS-Datei stecken in der Frontend-Adresse – so laden Browser die neue Datei sofort.
-2. Abschnitt in `CHANGELOG.md` ergänzen und `tests/harness.html?test` prüfen.
+2. Abschnitt in `CHANGELOG.md` ergänzen sowie `tests/harness.html?test` und `tests/zwei-tabs.html` (über einen Webserver) prüfen.
 3. Änderungen hochladen.
 4. Neues Release mit Tag `v1.1.1` anlegen. HACS meldet das Update automatisch.
